@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TOMOBA 2018 — Data, Airtime &amp; Result Checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#11142A;
+    --navy-2:#1B2044;
+    --navy-3:#242B57;
+    --gold:#F3A712;
+    --gold-2:#FFC94D;
+    --green:#2FBF71;
+    --red:#E5533D;
+    --paper:#F7F1E3;
+    --paper-line:#D8CDB3;
+    --ink:#161726;
+    --muted:#9BA0C4;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 12% 8%, rgba(243,167,18,0.10), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(47,191,113,0.10), transparent 45%),
+      var(--navy);
+    color:#EDEFFA;
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Bebas Neue',sans-serif;
+    letter-spacing:0.03em;
+  }
+  .mono{font-family:'Space Mono',monospace;}
+  a{color:inherit;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;}
+  ::selection{background:var(--gold);color:var(--navy);}
+
+  /* ---------- Nav ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 28px;
+    background:rgba(17,20,42,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    width:38px;height:38px;border-radius:10px;
+    background:linear-gradient(135deg,var(--gold),var(--gold-2));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Bebas Neue',sans-serif;color:var(--navy);font-size:20px;
+    box-shadow:0 4px 14px rgba(243,167,18,0.35);
+  }
+  .brand-text{display:flex;flex-direction:column;line-height:1;}
+  .brand-text .name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.06em;}
+  .brand-text .est{font-size:10px;color:var(--muted);letter-spacing:0.12em;}
+  .nav-right{display:flex;align-items:center;gap:14px;}
+  .wallet-chip{
+    display:flex;align-items:center;gap:8px;
+    background:var(--navy-3);
+    border:1px solid rgba(255,255,255,0.08);
+    padding:7px 14px;border-radius:999px;
+    font-family:'Space Mono',monospace;font-size:13px;
+  }
+  .wallet-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--green);}
+  .btn{
+    border:none;border-radius:10px;padding:9px 18px;font-weight:700;font-size:14px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--navy);}
+  .btn-gold:hover{box-shadow:0 6px 18px rgba(243,167,18,0.35);}
+  .btn-ghost{background:transparent;color:#EDEFFA;border:1px solid rgba(255,255,255,0.18);}
+  .btn-ghost:hover{border-color:var(--gold);}
+  .btn-green{background:linear-gradient(135deg,var(--green),#59d98f);color:#062919;}
+  .btn-block{width:100%;padding:13px;font-size:15px;border-radius:12px;}
+  .btn:disabled{opacity:0.5;cursor:not-allowed;}
+
+  /* ---------- Hero ---------- */
+  #hero{
+    max-width:1100px;margin:0 auto;padding:64px 28px 20px;
+    display:grid;grid-template-columns:1.1fr 0.9fr;gap:48px;align-items:center;
+  }
+  #hero .eyebrow{
+    font-family:'Space Mono',monospace;color:var(--gold);font-size:12px;
+    letter-spacing:0.18em;text-transform:uppercase;margin-bottom:14px;
+  }
+  #hero h1{font-size:56px;line-height:0.95;margin:0 0 18px;}
+  #hero h1 span{color:var(--gold);}
+  #hero p.lead{color:var(--muted);font-size:16px;line-height:1.6;max-width:480px;margin-bottom:26px;}
+  .hero-actions{display:flex;gap:12px;}
+
+  /* Scratch-card signature element */
+  .scratch-card{
+    position:relative;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:16px;
+    padding:26px 24px 22px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.35);
+    border:1px solid rgba(0,0,0,0.06);
+  }
+  .scratch-card::before, .scratch-card::after{
+    content:"";position:absolute;top:50%;transform:translateY(-50%);
+    width:22px;height:22px;border-radius:50%;background:var(--navy);
+  }
+  .scratch-card::before{left:-11px;}
+  .scratch-card::after{right:-11px;}
+  .scratch-card .perf{
+    border-top:2px dashed var(--paper-line);margin:14px 0;position:relative;
+  }
+  .foil-strip{
+    position:absolute;top:0;right:0;width:70px;height:100%;
+    background:repeating-linear-gradient(135deg, rgba(243,167,18,0.18) 0 8px, rgba(243,167,18,0.05) 8px 16px);
+    border-radius:0 16px 16px 0;
+  }
+  .scratch-card .label{
+    font-family:'Space Mono',monospace;font-size:11px;letter-spacing:0.14em;
+    text-transform:uppercase;color:#7a7255;
+  }
+  .scratch-card .balance{
+    font-family:'Space Mono',monospace;font-weight:700;font-size:38px;margin-top:4px;
+  }
+  .scratch-card .balance small{font-size:18px;vertical-align:top;}
+  .scratch-card .meta-row{display:flex;justify-content:space-between;font-size:12px;color:#7a7255;font-family:'Space Mono',monospace;}
+
+  /* ---------- Auth ---------- */
+  #auth{max-width:460px;margin:10px auto 70px;padding:0 28px;}
+  .panel{
+    background:var(--navy-2);border:1px solid rgba(255,255,255,0.08);
+    border-radius:var(--radius);padding:26px;
+  }
+  .tabs{display:flex;gap:6px;background:var(--navy-3);padding:5px;border-radius:11px;margin-bottom:20px;}
+  .tab-btn{
+    flex:1;padding:9px;border:none;background:transparent;color:var(--muted);
+    border-radius:8px;font-weight:700;font-size:13px;
+  }
+  .tab-btn.active{background:var(--gold);color:var(--navy);}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;letter-spacing:0.03em;}
+  .field input, .field select{
+    width:100%;padding:11px 13px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);
+    background:var(--navy);color:#fff;font-size:14px;font-family:'Inter',sans-serif;
+  }
+  .field input:focus, .field select:focus{outline:2px solid var(--gold);border-color:transparent;}
+  .form-error{color:var(--red);font-size:13px;margin:-4px 0 12px;min-height:0;}
+  .form-note{color:var(--muted);font-size:12px;margin-top:14px;text-align:center;}
+
+  /* ---------- Dashboard ---------- */
+  #dashboard{max-width:1100px;margin:0 auto;padding:26px 28px 80px;}
+  .welcome-strip{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:22px;flex-wrap:wrap;gap:10px;
+  }
+  .welcome-strip h2{margin:0;font-size:30px;}
+  .welcome-strip .sub{color:var(--muted);font-size:13px;}
+  .grid-2{display:grid;grid-template-columns:380px 1fr;gap:22px;align-items:start;}
+
+  .segmented{display:flex;gap:6px;background:var(--navy-2);padding:6px;border-radius:12px;margin-bottom:18px;
+    border:1px solid rgba(255,255,255,0.06); flex-wrap:wrap;}
+  .segmented button{
+    flex:1;min-width:110px;padding:11px;border:none;background:transparent;color:var(--muted);
+    border-radius:9px;font-weight:700;font-size:13px;
+  }
+  .segmented button.active{background:linear-gradient(135deg,var(--gold),var(--gold-2));color:var(--navy);}
+
+  .service-panel{background:var(--navy-2);border:1px solid rgba(255,255,255,0.08);border-radius:var(--radius);padding:22px;}
+  .service-panel h3{margin:0 0 4px;font-size:24px;}
+  .service-panel .desc{color:var(--muted);font-size:13px;margin-bottom:18px;}
+
+  .plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px;}
+  .plan-card{
+    background:var(--navy);border:1px solid rgba(255,255,255,0.1);border-radius:10px;
+    padding:12px;text-align:left;color:#fff;
+  }
+  .plan-card .net{font-family:'Space Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:0.08em;}
+  .plan-card .lbl{font-weight:700;font-size:14px;margin:5px 0 3px;}
+  .plan-card .prc{font-family:'Space Mono',monospace;font-size:13px;color:var(--green);}
+  .plan-card.selected{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);}
+
+  .amount-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .amount-chip{
+    padding:9px 16px;border-radius:9px;border:1px solid rgba(255,255,255,0.14);
+    background:var(--navy);color:#fff;font-family:'Space Mono',monospace;font-size:13px;
+  }
+  .amount-chip.selected{border-color:var(--gold);background:rgba(243,167,18,0.12);color:var(--gold-2);}
+
+  .result-reveal{
+    background:var(--paper);color:var(--ink);border-radius:12px;padding:18px;margin-top:16px;
+    border:1px dashed var(--paper-line);
+  }
+  .result-reveal .row{display:flex;justify-content:space-between;font-family:'Space Mono',monospace;font-size:14px;padding:6px 0;}
+  .result-reveal .row + .row{border-top:1px dashed var(--paper-line);}
+
+  /* Ticket-stub transaction history */
+  .ticket{
+    display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;
+    background:var(--navy);border:1px solid rgba(255,255,255,0.08);
+    border-radius:10px;padding:13px 14px;margin-bottom:9px;position:relative;
+  }
+  .ticket .stub-icon{
+    width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-family:'Space Mono',monospace;font-weight:700;font-size:12px;
+  }
+  .ticket.credit .stub-icon{background:rgba(47,191,113,0.18);color:var(--green);}
+  .ticket.debit .stub-icon{background:rgba(229,83,61,0.16);color:#ff8a75;}
+  .ticket .info .lbl{font-weight:600;font-size:13.5px;}
+  .ticket .info .ref{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);}
+  .ticket .amt{font-family:'Space Mono',monospace;font-weight:700;font-size:14px;text-align:right;}
+  .ticket.credit .amt{color:var(--green);}
+  .ticket.debit .amt{color:#ff8a75;}
+  .ticket .status{font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);}
+
+  .empty-state{color:var(--muted);text-align:center;padding:30px 10px;font-size:13px;}
+
+  /* Toast */
+  #toast-wrap{position:fixed;top:18px;right:18px;z-index:200;display:flex;flex-direction:column;gap:10px;}
+  .toast{
+    background:var(--navy-3);border:1px solid rgba(255,255,255,0.12);border-left:4px solid var(--green);
+    padding:12px 16px;border-radius:10px;font-size:13.5px;max-width:320px;box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    animation:slidein .25s ease;
+  }
+  .toast.error{border-left-color:var(--red);}
+  @keyframes slidein{from{opacity:0;transform:translateX(16px);}to{opacity:1;transform:translateX(0);}}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:26px;border-top:1px solid rgba(255,255,255,0.06);}
+
+  [hidden]{display:none !important;}
+
+  @media (max-width:860px){
+    #hero{grid-template-columns:1fr;padding-top:40px;}
+    #hero h1{font-size:40px;}
+    .grid-2{grid-template-columns:1fr;}
+  }
+
+  /* reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    .toast{animation:none;}
+    .btn{transition:none;}
+  }
+
+  /* visible keyboard focus */
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible{
+    outline:2px solid var(--gold); outline-offset:2px;
+  }
+</style>
+</head>
+<body>
+
+<div id="toast-wrap"></div>
+
+<nav>
+  <div class="brand">
+    <div class="brand-mark">T</div>
+    <div class="brand-text">
+      <span class="name">TOMOBA <span style="color:var(--gold)">2018</span></span>
+      <span class="est">DATA · AIRTIME · RESULT CHECKER</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="wallet-chip" id="navWalletChip" hidden>
+      <span class="dot"></span>
+      <span>₦<span id="navBalance">0.00</span></span>
+    </div>
+    <button class="btn btn-ghost" id="navAuthBtn">Log in</button>
+  </div>
+</nav>
+
+<main>
+  <!-- ============ HERO + AUTH (logged out) ============ -->
+  <section id="hero">
+    <div>
+      <div class="eyebrow">Since 2018 · Trusted by 40,000+ customers</div>
+      <h1>Fund your <span>wallet</span>.<br>Buy data, airtime<br>&amp; result PINs.</h1>
+      <p class="lead">One wallet for every network. Top up MTN, Airtel, Glo and 9mobile data or airtime, and grab your WAEC, NECO or NABTEB result checker PIN — all confirmed instantly.</p>
+      <div class="hero-actions">
+        <button class="btn btn-gold" id="heroGetStarted">Create free account</button>
+        <button class="btn btn-ghost" id="heroLogin">I have an account</button>
+      </div>
+    </div>
+    <div class="scratch-card" style="max-width:340px;justify-self:end;">
+      <div class="foil-strip"></div>
+      <div class="label">Tomoba Wallet · Demo Preview</div>
+      <div class="balance">₦<small>N</small>0.00</div>
+      <div class="perf"></div>
+      <div class="meta-row"><span>NO. **** 2018</span><span>VALID · ANYTIME</span></div>
+    </div>
+  </section>
+
+  <section id="auth">
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" data-authtab="login">Log in</button>
+        <button class="tab-btn" data-authtab="register">Create account</button>
+      </div>
+
+      <form id="loginForm">
+        <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" required autocomplete="email" /></div>
+        <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" required autocomplete="current-password" /></div>
+        <div class="form-error" id="loginError"></div>
+        <button type="submit" class="btn btn-gold btn-block">Log in to wallet</button>
+      </form>
+
+      <form id="registerForm" hidden>
+        <div class="field"><label for="regName">Full name</label><input id="regName" type="text" required /></div>
+        <div class="field"><label for="regEmail">Email</label><input id="regEmail" type="email" required autocomplete="email" /></div>
+        <div class="field"><label for="regPhone">Phone number</label><input id="regPhone" type="tel" placeholder="08012345678" required /></div>
+        <div class="field"><label for="regPassword">Password</label><input id="regPassword" type="password" minlength="6" required autocomplete="new-password" /></div>
+        <div class="form-error" id="registerError"></div>
+        <button type="submit" class="btn btn-gold btn-block">Create account</button>
+      </form>
+      <div class="form-note">Your wallet, transaction PIN and history are created automatically with your account.</div>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD (logged in) ============ -->
+  <section id="dashboard" hidden>
+    <div class="welcome-strip">
+      <div>
+        <h2 id="welcomeName">Welcome back</h2>
+        <div class="sub">Manage your wallet and buy in seconds.</div>
+      </div>
+      <button class="btn btn-ghost" id="logoutBtn">Log out</button>
+    </div>
+
+    <div class="grid-2">
+      <!-- Wallet card + fund + pin -->
+      <div>
+        <div class="scratch-card" style="margin-bottom:16px;">
+          <div class="foil-strip"></div>
+          <div class="label">Available balance</div>
+          <div class="balance">₦<span id="dashBalance">0.00</span></div>
+          <div class="perf"></div>
+          <div class="meta-row"><span id="dashUserPhone">—</span><span id="pinStatus">PIN not set</span></div>
+        </div>
+
+        <div class="service-panel" style="margin-bottom:16px;">
+          <h3>Fund wallet</h3>
+          <div class="desc">Instantly credit your Tomoba wallet (simulated payment gateway for this demo).</div>
+          <form id="fundForm">
+            <div class="amount-row" id="fundPresets">
+              <button type="button" class="amount-chip" data-amt="500">₦500</button>
+              <button type="button" class="amount-chip" data-amt="1000">₦1,000</button>
+              <button type="button" class="amount-chip" data-amt="2000">₦2,000</button>
+              <button type="button" class="amount-chip" data-amt="5000">₦5,000</button>
+            </div>
+            <div class="field"><label for="fundAmount">Or enter amount (₦)</label><input id="fundAmount" type="number" min="100" step="1" /></div>
+            <div class="form-error" id="fundError"></div>
+            <button type="submit" class="btn btn-green btn-block">Fund wallet</button>
+          </form>
+        </div>
+
+        <div class="service-panel">
+          <h3>Transaction PIN</h3>
+          <div class="desc">Required to authorize every purchase — keep it private.</div>
+          <form id="pinForm">
+            <div class="field"><label for="pinNew">New 4-digit PIN</label><input id="pinNew" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" required /></div>
+            <div class="field"><label for="pinPassword">Confirm account password</label><input id="pinPassword" type="password" required /></div>
+            <div class="form-error" id="pinError"></div>
+            <button type="submit" class="btn btn-ghost btn-block">Save PIN</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Services -->
+      <div>
+        <div class="segmented">
+          <button data-svc="data" class="active">Buy Data</button>
+          <button data-svc="airtime">Buy Airtime</button>
+          <button data-svc="results">Result Checker</button>
+          <button data-svc="history">History</button>
+        </div>
+
+        <!-- Buy Data -->
+        <div class="service-panel" id="svc-data">
+          <h3>Buy Data</h3>
+          <div class="desc">Choose a network, pick a plan, and confirm with your PIN.</div>
+          <div class="segmented" id="dataNetworkTabs"></div>
+          <div class="plan-grid" id="dataPlanGrid"></div>
+          <form id="dataForm">
+            <div class="field"><label for="dataPhone">Recipient phone number</label><input id="dataPhone" type="tel" placeholder="08012345678" required /></div>
+            <div class="field"><label for="dataPin">Transaction PIN</label><input id="dataPin" type="password" inputmode="numeric" maxlength="4" required /></div>
+            <div class="form-error" id="dataError"></div>
+            <button type="submit" class="btn btn-gold btn-block" id="dataSubmit" disabled>Select a plan to continue</button>
+          </form>
+        </div>
+
+        <!-- Buy Airtime -->
+        <div class="service-panel" id="svc-airtime" hidden>
+          <h3>Buy Airtime (VTU)</h3>
+          <div class="desc">Instant top-up to any local number, any network.</div>
+          <div class="segmented" id="airtimeNetworkTabs"></div>
+          <form id="airtimeForm">
+            <div class="field"><label for="airtimePhone">Recipient phone number</label><input id="airtimePhone" type="tel" placeholder="08012345678" required /></div>
+            <div class="field">
+              <label>Amount (₦)</label>
+              <div class="amount-row" id="airtimePresets">
+                <button type="button" class="amount-chip" data-amt="100">₦100</button>
+                <button type="button" class="amount-chip" data-amt="200">₦200</button>
+                <button type="button" class="amount-chip" data-amt="500">₦500</button>
+                <button type="button" class="amount-chip" data-amt="1000">₦1,000</button>
+              </div>
+              <input id="airtimeAmount" type="number" min="50" step="1" placeholder="Or enter a custom amount" />
+            </div>
+            <div class="field"><label for="airtimePin">Transaction PIN</label><input id="airtimePin" type="password" inputmode="numeric" maxlength="4" required /></div>
+            <div class="form-error" id="airtimeError"></div>
+            <button type="submit" class="btn btn-gold btn-block">Buy airtime</button>
+          </form>
+        </div>
+
+        <!-- Result Checker -->
+        <div class="service-panel" id="svc-results" hidden>
+          <h3>Result Checker PINs</h3>
+          <div class="desc">Get an instant scratch-card style PIN to check your exam result online.</div>
+          <div class="plan-grid" id="resultGrid"></div>
+          <form id="resultForm">
+            <div class="field"><label for="resultPin">Transaction PIN</label><input id="resultPin" type="password" inputmode="numeric" maxlength="4" required /></div>
+            <div class="form-error" id="resultError"></div>
+            <button type="submit" class="btn btn-gold btn-block" id="resultSubmit" disabled>Select a product to continue</button>
+          </form>
+          <div class="result-reveal" id="resultReveal" hidden>
+            <div class="row"><span>Serial No.</span><strong id="revealSerial">—</strong></div>
+            <div class="row"><span>PIN</span><strong id="revealPin">—</strong></div>
+          </div>
+        </div>
+
+        <!-- History -->
+        <div class="service-panel" id="svc-history" hidden>
+          <h3>Transaction History</h3>
+          <div class="desc">Every credit and debit on your wallet, most recent first.</div>
+          <div id="historyList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>TOMOBA 2018 — Demo full-stack build. Wallet funding and delivery are simulated for this environment; see backend/README.md to connect a real payment gateway and VTU provider.</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- config / state ----------
+  const API_BASE = ""; // same-origin: served by the Node backend at /
+  let session = { token: null, user: null }; // kept in memory only (no localStorage in this preview)
+  let catalog = { networks: [], dataPlans: [], resultProducts: [] };
+  let uiState = {
+    dataNetwork: null, selectedPlanId: null,
+    airtimeNetwork: null,
+    selectedResultId: null,
+    activeSvc: 'data'
+  };
+
+  // ---------- helpers ----------
+  function $(id){ return document.getElementById(id); }
+  function fmtNaira(n){ return Number(n).toLocaleString('en-NG', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+  function toast(msg, type){
+    const wrap = $('toast-wrap');
+    const el = document.createElement('div');
+    el.className = 'toast' + (type === 'error' ? ' error' : '');
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(()=> el.remove(), 4200);
+  }
+
+  async function api(path, method, body){
+    const headers = { 'Content-Type': 'application/json' };
+    if (session.token) headers['Authorization'] = 'Bearer ' + session.token;
+    const res = await fetch(API_BASE + path, {
+      method: method || 'GET',
+      headers,
+      body: body ? JSON.stringify(body) : undefined
+    });
+    let data = {};
+    try { data = await res.json(); } catch(e) {}
+    if (!res.ok) {
+      throw new Error(data.error || ('Request failed (' + res.status + ')'));
+    }
+    return data;
+  }
+
+  // ---------- view switching ----------
+  function showLoggedOut(){
+    $('hero').hidden = false;
+    $('auth').hidden = false;
+    $('dashboard').hidden = true;
+    $('navWalletChip').hidden = true;
+    $('navAuthBtn').textContent = 'Log in';
+  }
+
+  function showLoggedIn(){
+    $('hero').hidden = true;
+    $('auth').hidden = true;
+    $('dashboard').hidden = false;
+    $('navWalletChip').hidden = false;
+    $('navAuthBtn').textContent = 'Log out';
+    renderUser();
+  }
+
+  function renderUser(){
+    const u = session.user;
+    if (!u) return;
+    $('welcomeName').textContent = 'Welcome, ' + u.fullname.split(' ')[0];
+    $('dashUserPhone').textContent = u.phone;
+    $('pinStatus').textContent = u.hasPin ? 'PIN set ✓' : 'PIN not set';
+    $('navBalance').textContent = fmtNaira(u.walletBalance);
+    $('dashBalance').textContent = fmtNaira(u.walletBalance);
+  }
+
+  // ---------- auth tabs ----------
+  document.querySelectorAll('[data-authtab]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('[data-authtab]').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const which = btn.dataset.authtab;
+      $('loginForm').hidden = which !== 'login';
+      $('registerForm').hidden = which !== 'register';
+    });
+  });
+  $('heroGetStarted').addEventListener('click', ()=>{
+    document.querySelector('[data-authtab="register"]').click();
+    $('auth').scrollIntoView({behavior:'smooth'});
+  });
+  $('heroLogin').addEventListener('click', ()=>{
+    document.querySelector('[data-authtab="login"]').click();
+    $('auth').scrollIntoView({behavior:'smooth'});
+  });
+  $('navAuthBtn').addEventListener('click', ()=>{
+    if (session.token) { doLogout(); }
+    else { $('auth').scrollIntoView({behavior:'smooth'}); }
+  });
+
+  // ---------- register / login / logout ----------
+  $('registerForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    $('registerError').textContent = '';
+    try{
+      const data = await api('/api/auth/register', 'POST', {
+        fullname: $('regName').value,
+        email: $('regEmail').value,
+        phone: $('regPhone').value,
+        password: $('regPassword').value
+      });
+      session.token = data.token; session.user = data.user;
+      toast('Account created — welcome to TOMOBA 2018!');
+      showLoggedIn();
+      loadTransactions();
+    }catch(err){ $('registerError').textContent = err.message; }
+  });
+
+  $('loginForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    $('loginError').textContent = '';
+    try{
+      const data = await api('/api/auth/login', 'POST', {
+        email: $('loginEmail').value,
+        password: $('loginPassword').value
+      });
+      session.token = data.token; session.user = data.user;
+      toast('Logged in successfully.');
+      showLoggedIn();
+      loadTransactions();
+    }catch(err){ $('loginError').textContent = err.message; }
+  });
+
+  function doLogout(){
+    session = { token:null, user:null };
+    toast('You have been logged out.');
+    showLoggedOut();
+  }
+  $('logoutBtn').addEventListener('click', doLogout);
+
+  // ---------- wallet: fund + pin ----------
+  document.querySelectorAll('#fundPresets .amount-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      document.querySelectorAll('#fundPresets .amount-chip').forEach(c=>c.classList.remove('selected'));
+      chip.classList.add('selected');
+      $('fundAmount').value = chip.dataset.amt;
+    });
+  });
+
+  $('fundForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    $('fundError').textContent = '';
+    const amount = Number($('fundAmount').value);
+    if (!amount || amount < 100){ $('fundError').textContent = 'Enter an amount of at least ₦100.'; return; }
+    try{
+      const data = await api('/api/wallet/fund', 'POST', { amount });
+      session.user = data.user;
+      renderUser();
+      toast('Wallet funded with ₦' + fmtNaira(amount) + '.');
+      $('fundForm').reset();
+      document.querySelectorAll('#fundPresets .amount-chip').forEach(c=>c.classList.remove('selected'));
+      loadTransactions();
+    }catch(err){ $('fundError').textContent = err.message; }
+  });
+
+  $('pinForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    $('pinError').textContent = '';
+    const pin = $('pinNew').value;
+    if (!/^\d{4}$/.test(pin)){ $('pinError').textContent = 'PIN must be exactly 4 digits.'; return; }
+    try{
+      const data = await api('/api/wallet/pin', 'POST', { pin, currentPassword: $('pinPassword').value });
+      session.user = data.user;
+      renderUser();
+      toast('Transaction PIN saved.');
+      $('pinForm').reset();
+    }catch(err){ $('pinError').textContent = err.message; }
+  });
+
+  // ---------- service tabs ----------
+  document.querySelectorAll('.segmented [data-svc]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.segmented [data-svc]').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      uiState.activeSvc = btn.dataset.svc;
+      ['data','airtime','results','history'].forEach(s=>{
+        $('svc-' + s).hidden = (s !== uiState.activeSvc);
+      });
+      if (uiState.activeSvc === 'history') loadTransactions();
+    });
+  });
+
+  // ---------- catalog rendering ----------
+  function renderNetworkTabs(containerId, onSelect, initial){
+    const el = $(containerId);
+    el.innerHTML = '';
+    catalog.networks.forEach((net, i)=>{
+      const b = document.createElement('button');
+      b.textContent = net;
+      if ((initial && net === initial) || (!initial && i === 0)) b.classList.add('active');
+      b.addEventListener('click', ()=>{
+        el.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+        b.classList.add('active');
+        onSelect(net);
+      });
+      el.appendChild(b);
+    });
+  }
+
+  function renderDataPlans(network){
+    uiState.dataNetwork = network;
+    uiState.selectedPlanId = null;
+    $('dataSubmit').disabled = true;
+    $('dataSubmit').textContent = 'Select a plan to continue';
+    const grid = $('dataPlanGrid');
+    grid.innerHTML = '';
+    catalog.dataPlans.filter(p => p.network === network).forEach(plan=>{
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'plan-card';
+      card.innerHTML = '<div class="net">' + plan.network + '</div><div class="lbl">' + plan.label + '</div><div class="prc">₦' + fmtNaira(plan.price) + '</div>';
+      card.addEventListener('click', ()=>{
+        grid.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('selected'));
+        card.classList.add('selected');
+        uiState.selectedPlanId = plan.id;
+        $('dataSubmit').disabled = false;
+        $('dataSubmit').textContent = 'Buy ' + plan.label + ' — ₦' + fmtNaira(plan.price);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function renderResultProducts(){
+    const grid = $('resultGrid');
+    grid.innerHTML = '';
+    catalog.resultProducts.forEach(prod=>{
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'plan-card';
+      card.innerHTML = '<div class="net">' + prod.examBody + '</div><div class="lbl">' + prod.label + '</div><div class="prc">₦' + fmtNaira(prod.price) + '</div>';
+      card.addEventListener('click', ()=>{
+        grid.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('selected'));
+        card.classList.add('selected');
+        uiState.selectedResultId = prod.id;
+        $('resultSubmit').disabled = false;
+        $('resultSubmit').textContent = 'Buy ' + prod.label + ' — ₦' + fmtNaira(prod.price);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  async function loadCatalog(){
+    try{
+      const data = await api('/api/catalog', 'GET');
+      catalog = data;
+      renderNetworkTabs('dataNetworkTabs', renderDataPlans);
+      renderDataPlans(catalog.networks[0]);
+      renderNetworkTabs('airtimeNetworkTabs', (n)=>{ uiState.airtimeNetwork = n; });
+      uiState.airtimeNetwork = catalog.networks[0];
+      renderResultProducts();
+    }catch(err){ toast('Could not load catalog: ' + err.message, 'error'); }
+  }
+
+  // ---------- purchases ----------
+  document.querySelectorAll('#airtimePresets .amount-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      document.querySelectorAll('#airtimePresets .amount-chip').forEach(c=>c.classList.remove('selected'));
+      chip.classList.add('selected');
+      $('airtimeAmount').value = chip.dataset.amt;
+    });
+  });
+
+  $('dataForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    $('dataError').textContent = '';
+    if (!uiState.selectedPlanId){ $('dataError').textContent = 'Select a data plan first.'; return; }
+    try{
+      const data = await api('/api/purchase/data', 'POST', {
+        planId: uiState.selectedPlanId,
+        phone: $('dataPhone').value,
+        pin: $('dataPin').value
+      });
+      session.user = data.user;
+      renderUser();
+      toast(data.providerMessage || 'Data purchase successful.');
+      $('dataForm').reset();
+      loadTransactions();
+    }catch(err){ $('dataError').textContent = err.message; }
+  });
+
+  $('airtimeForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    $('airtimeError').textContent = '';
+    try{
+      const data = await api('/api/purchase/airtime', 'POST', {
+        network: uiState.airtimeNetwork,
+        phone: $('airtimePhone').value,
+        amount: Number($('airtimeAmount').value),
+        pin: $('airtimePin').value
+      });
+      session.user = data.user;
+      renderUser();
+      toast(data.providerMessage || 'Airtime purchase successful.');
+      $('airtimeForm').reset();
+      document.querySelectorAll('#airtimePresets .amount-chip').forEach(c=>c.classList.remove('selected'));
+      loadTransactions();
+    }catch(err){ $('airtimeError').textContent = err.message; }
+  });
+
+  $('resultForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    $('resultError').textContent = '';
+    if (!uiState.selectedResultId){ $('resultError').textContent = 'Select a result checker product first.'; return; }
+    try{
+      const data = await api('/api/purchase/result', 'POST', {
+        productId: uiState.selectedResultId,
+        pin: $('resultPin').value
+      });
+      session.user = data.user;
+      renderUser();
+      $('revealSerial').textContent = data.serial;
+      $('revealPin').textContent = data.pin;
+      $('resultReveal').hidden = false;
+      toast('Result checker PIN generated.');
+      $('resultForm').reset();
+      loadTransactions();
+    }catch(err){ $('resultError').textContent = err.message; }
+  });
+
+  // ---------- transaction history ----------
+  async function loadTransactions(){
+    if (!session.token) return;
+    try{
+      const data = await api('/api/transactions', 'GET');
+      const list = $('historyList');
+      list.innerHTML = '';
+      if (!data.transactions.length){
+        list.innerHTML = '<div class="empty-state">No transactions yet — fund your wallet or make a purchase to see it here.</div>';
+        return;
+      }
+      data.transactions.forEach(tx=>{
+        const row = document.createElement('div');
+        row.className = 'ticket ' + tx.type;
+        const sign = tx.type === 'credit' ? '+' : '−';
+        row.innerHTML =
+          '<div class="stub-icon">' + (tx.type === 'credit' ? '₦+' : '₦−') + '</div>' +
+          '<div class="info"><div class="lbl">' + tx.label + '</div><div class="ref">' + tx.reference + ' · ' + new Date(tx.createdAt).toLocaleString() + '</div></div>' +
+          '<div><div class="amt">' + sign + '₦' + fmtNaira(tx.amount) + '</div><div class="status">' + tx.status + '</div></div>';
+        list.appendChild(row);
+      });
+    }catch(err){ toast('Could not load transactions: ' + err.message, 'error'); }
+  }
+
+  // ---------- init ----------
+  showLoggedOut();
+  loadCatalog();
+})();
+</script>
+</body>
+</html>
